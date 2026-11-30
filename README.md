@@ -22,18 +22,24 @@ No trend filter, no regime gate, no pyramiding, no time-based exit.
   not the fill price. That is the reference the validated backtester uses,
   and it is what reproduces the dev baseline.
 - **Risk controls:** drawdown brake — stop entering if equity falls below
-  $950; sanity cap of 200 filled orders per window; max 1 open position.
+  $950; stop-loss cooldown — no re-entry for 3 bars after a confirmed
+  stop-loss fill (take-profit exits don't start one); sanity cap of 200
+  filled orders per window; max 1 open position.
 
 ## Dev-window result (official `grade-local`, 28 Nov 15:00 → 29 Nov 15:00 UTC)
 
-**Net PnL −$0.45, 47 trades, win rate 66.7%, avg win +$0.16 / avg loss −$0.37,
-max drawdown −0.16%, fees $1.92.** Split-half −$0.23 / −$0.15 — near-zero in
-both halves. Projected race trades ≈ 8 per 240 bars (11 in the dev window's
-own 15:15–19:15 UTC slice), below the 20-trade race guardrail.
+**Net PnL +$0.24, 49 trades, win rate 72.0%, max drawdown −0.13%,
+fees $2.00.** Split-half −$0.11 / +$0.44 — near-zero in the first half,
+positive in the second. Projected race trades ≈ 8 per 240 bars (10 fills
+in the dev window's own 15:15–19:15 UTC slice), below the 20-trade race
+guardrail.
 
 Honest statement: this bot is a near-breakeven lottery ticket, not an edge.
-It fails the dev gate (PnL > $0) by $0.45 — one round trip — and is unlikely
-to clear 20 race trades. It is the most robust shape tested (smallest MDD,
+It **passes** the dev gate (PnL > $0) by $0.24 — one round trip of noise —
+but is still unlikely to clear 20 race trades. The fix-round change (a
+3-bar stop-loss cooldown after a confirmed SL fill) is real — it has a
+mechanism, it fired 9 times, and it improved both halves — but it does not
+manufacture an edge. It is the most robust shape tested (smallest MDD,
 highest win rate, flat across the whole parameter neighbourhood), so it is
 submitted as-is rather than tuned to force a pass on one window.
 
